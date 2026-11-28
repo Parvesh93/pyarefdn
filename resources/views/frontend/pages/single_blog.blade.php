@@ -24,14 +24,14 @@
                             <i class="fa-sharp-duotone fa-solid fa-house text-black"></i> <a href="{{ route('home') }}"
                                 class="text-[16px] text-orange-400 font-semibold hover:underline">Home</a>
                             <span class="mx-1 text-gray-600">></span><span
-                                class="text-[16px] text-gray-600">{{ $blog->blogCategory->title }}</span><span
+                                class="text-[16px] text-gray-600">{{ $blog->blogCategory?->title ?? 'Community Updates' }}</span><span
                                 class="mx-1 text-gray-600">></span>
                             <span class="text-[16px] text-gray-600">{{ $blog->title }}</span>
                         </nav>
                         <a href="#">
                             <span
                                 class="bg-black text-white text-xs font-semibold hover:text-white hover:bg-blue-600 transition px-2 py-1">
-                                {{ $blog->blogCategory->title }}
+                                {{ $blog->blogCategory?->title ?? 'Community Updates' }}
                             </span>
                         </a>
                     </div>
@@ -41,7 +41,7 @@
                     <!-- Author Info -->
                     <div class="flex items-center space-x-2">
                         <i class="fas fa-user text-blue-600 text-base leading-none"></i>
-                        <span class="font-medium">By <sapn class="font-bold">{{ $blog->author->name }}</sapn></span>
+                        <span class="font-medium">By <sapn class="font-bold">{{ $blog->author?->name ?? 'Pyare Foundation' }}</sapn></span>
                         <!-- Replace dynamically -->
                     </div>
 
@@ -116,7 +116,7 @@
                         <!-- Author Info -->
                         <div class="flex items-center space-x-2">
                             <i class="fas fa-user text-blue-600 text-base leading-none"></i>
-                            <span class="font-medium">By <sapn class="font-bold">{{ $blog->author->name }}</sapn></span>
+                            <span class="font-medium">By <sapn class="font-bold">{{ $blog->author?->name ?? 'Pyare Foundation' }}</sapn></span>
                             <!-- Replace dynamically -->
                         </div>
 
