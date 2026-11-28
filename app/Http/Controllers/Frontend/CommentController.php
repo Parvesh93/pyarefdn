@@ -5,35 +5,28 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CommentController extends Controller
 {
-    
-
-    public function comment(Request $request )
+    public function comment(Request $request)
     {
-
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => ['required', 'email'],
-            'comment' => 'nullable|string',
+        $validated = $request->validate([
+            'blog_id' => ['required', 'integer', Rule::exists('blogs', 'id')->where('status', 1)],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'comment' => ['required', 'string', 'max:5000'],
         ]);
 
+        $comment = new Comment();
+        $comment->blog_id = $validated['blog_id'];
+        $comment->name = $validated['name'];
+        $comment->email = $validated['email'];
+        $comment->comment = $validated['comment'];
+        // Always require moderation before appearing publicly.
+        $comment->status = 0;
+        $comment->save();
 
-
-        try {
-            $comment = new Comment();
-            
-            $comment->name=$request->name;
-            $comment->blog_id=$request->blog_id;
-            $comment->email=$request->email;
-            $comment->comment=$request->comment;
-
-            $comment->save();
-            return redirect()->back()->with(['message' => 'Post comment sent successfully!', 'alert-type' => 'success']);
-        } catch (\Exception $e) {
-            return redirect()->back()->with(['message' => "Post Comment failed", 'alert-type' => 'error']);
-        }
-
+        return back()->with('status', 'Comment submitted for review.');
     }
 }
