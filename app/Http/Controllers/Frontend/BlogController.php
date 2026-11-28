@@ -37,7 +37,7 @@ class BlogController extends Controller
         $blog = Blog::with(['author', 'blogCategory'])
             ->where('status', 1)->whereKey($id)->where('slug', $slug)->firstOrFail();
 
-        $relatedBlogs = Blog::where('status', 1)->whereKeyNot($blog->id)
+        $relatedBlogs = Blog::where('status', 1)->where('id', '!=', $blog->id)
             ->when($blog->blog_category_id, fn ($query) => $query->where('blog_category_id', $blog->blog_category_id))
             ->latest('id')->take(3)->get();
 
