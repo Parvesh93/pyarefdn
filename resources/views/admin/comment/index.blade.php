@@ -36,7 +36,7 @@
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $row->name }}</td>
                             <td>{{ $row->email }}</td>
-                            <td>{{ Str::limit($row->blog->title, 50, '...') }}</td>
+                            <td>{{ \Illuminate\Support\Str::limit($row->blog?->title ?? 'Removed blog', 50, '...') }}</td>
                             <td>{{ Str::limit($row->comment, 50, '...') }}</td>
 
                             <td>
