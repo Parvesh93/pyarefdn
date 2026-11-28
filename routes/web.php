@@ -164,7 +164,7 @@ Route::name('web.')->prefix('web')->group(
         Route::post('/razorpay/create-order', [FrontendDonationController::class, 'createOrder'])
             ->name('razorpay.createOrder');
         Route::get('/payment/success/{id}', [FrontendDonationController::class, 'success'])->name('payment.success');
-        Route::post('/leave/comment', [CommentController::class, 'comment'])->name('leave.comment');
+        Route::post('/leave/comment', [CommentController::class, 'comment'])->middleware('throttle:6,1')->name('leave.comment');
     }
 );
 
