@@ -229,7 +229,8 @@
                          @canany(['blog-view', 'blog-create'])
                              <li>
                                  <a href="{{ route('admin.blog.index') }}"
-                                     class="block px-3 py-2 text-white rounded-md hover:bg-[#004f4f] {{ Request::is('admin/blog*') ? 'bg-[#004f4f] text-white' : '' }}">
+                                     aria-current="{{ request()->routeIs('admin.blog.*') ? 'page' : 'false' }}"
+                                     class="block px-3 py-2 text-white rounded-md hover:bg-[#004f4f] {{ request()->routeIs('admin.blog.*') ? 'bg-[#004f4f] text-white' : '' }}">
                                      All Blogs
                                  </a>
                              </li>
