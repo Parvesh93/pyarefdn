@@ -5,338 +5,160 @@ namespace App\Http\Controllers\Admin\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\BlogCategory;
-use App\Models\RoleCondition;
 use App\Models\User;
 use App\Traits\FileUploader;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
-use Spatie\Permission\Models\Role;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class BlogController extends Controller
 {
-
     use FileUploader;
 
-    function __construct()
-    {
-        // Module Data
-        $this->title     = trans_choice('module_blog', 1);
-        $this->route     = 'admin.blog';
-        $this->view      = 'admin.web.blog';
-        $this->path      = 'blog';
-        $this->access    = 'blog';
+    private string $route = 'admin.blog';
+    private string $view = 'admin.web.blog';
+    private string $path = 'blog';
 
-        $this->middleware('permission:' . $this->access . '-view|' . $this->access . '-create|' . $this->access . '-edit|' . $this->access . '-delete', ['only' => ['index', 'show']]);
-        $this->middleware('permission:' . $this->access . '-create', ['only' => ['create', 'store']]);
-        $this->middleware('permission:' . $this->access . '-edit', ['only' => ['edit', 'update']]);
-        $this->middleware('permission:' . $this->access . '-delete', ['only' => ['destroy']]);
-        $this->middleware('permission:' . $this->access . '-condition', ['only' => ['ImageCondition']]);
+    public function __construct()
+    {
+        $this->middleware('permission:blog-view|blog-create|blog-edit|blog-delete', ['only' => ['index', 'show']]);
+        $this->middleware('permission:blog-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:blog-edit', ['only' => ['edit', 'update']]);
+        $this->middleware('permission:blog-delete', ['only' => ['destroy']]);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
+    private function data(): array
+    {
+        return [
+            'title' => trans_choice('module_blog', 1),
+            'route' => $this->route,
+            'view' => $this->view,
+            'path' => $this->path,
+            'access' => 'blog',
+        ];
+    }
+
+    private function canPublish(): bool
+    {
+        return Auth::user()->hasAnyRole(['Super Admin', 'Admin', 'Manager'])
+            || Auth::user()->can('blog-edit');
+    }
+
     public function index(Request $request)
     {
-        $data['title']  = $this->title;
-        $data['route']  = $this->route;
-        $data['view']   = $this->view;
-        $data['access'] = $this->access;
+        $data = $this->data();
+        $data['blogCategories'] = BlogCategory::orderBy('title')->get();
+        $data['selected_blog_category'] = $request->input('blog_category', '');
+        $data['selected_status'] = $request->input('status', '');
+        $data['selected_created_date'] = $request->input('created_date', '');
+        $data['canPublish'] = $this->canPublish();
 
-        $roleCondition = RoleCondition::where('status', '1')->first();
-
-        // dd(Auth::user()->id);
-
-        if (Auth::user()->role_id == $roleCondition->super_admin_id || Auth::user()->role_id == $roleCondition->admin_id || Auth::user()->role_id == $roleCondition->manager_id) {
-
-            if (!empty($request->blog_category) || $request->blog_category != null) {
-                $data['selected_blog_category'] = $blog_category = $request->blog_category;
-            } else {
-                $data['selected_blog_category'] = $blog_category = Null;
-            }
-
-            if (!empty($request->status) || $request->status != null) {
-                $data['selected_status'] = $status = $request->status;
-            } else {
-                $data['selected_status'] = $status = Null;
-            }
-
-
-            if (!empty($request->created_date) || $request->created_date != null) {
-                $data['selected_created_date'] = $created_date = $request->created_date;
-            } else {
-                $data['selected_created_date'] = $created_date = date('Y-m-d', strtotime(Carbon::today()));
-            }
-
-            $data['blogCategories'] = BlogCategory::where('status', '1')->orderBy('id', 'asc')->get();
-
-
-
-            if (isset($request->blog_category) || isset($request->status) || isset($request->created_date)) {
-                //  dd($request->created_date);
-                $blogs = Blog::whereIn('status', [0, 1]);
-
-
-                if (!empty($request->blog_category)) {
-                    $blogs->where('blog_category_id', $blog_category);
-                }
-
-                if (!empty($request->status)) {
-                    $blogs->where('status', $status);
-                }
-                if (!empty($request->created_date)) {
-                    $blogs->whereDate('created_date', '<=', $created_date);
-                }
-
-                
-
-                // dd($blogs);
-
-                $data['blogs'] = $blogs->orderBy('id', 'desc')->get();
-            }
-            // else{
-            //     $data['blogs']=Blog::whereIn('status', [0, 1])->orderBy('id', 'desc')->get();;
-            // }
-
-            $data['roleCondition'] = $roleCondition;
-
-
-            return view($this->view . '.index', $data);
-        } elseif (Auth::user()->role_id == $roleCondition->author_id) {
-
-            if (!empty($request->blog_category) || $request->blog_category != null) {
-                $data['selected_blog_category'] = $blog_category = $request->blog_category;
-            } else {
-                $data['selected_blog_category'] = $blog_category = Null;
-            }
-
-            if (!empty($request->status) || $request->status != null) {
-                $data['selected_status'] = $status = $request->status;
-            } else {
-                $data['selected_status'] = $status = Null;
-            }
-
-            if (!empty($request->created_date) || $request->created_date != null) {
-                $data['selected_created_date'] = $created_date = $request->created_date;
-            } else {
-                $data['selected_created_date'] = $created_date = date('Y-m-d', strtotime(Carbon::today()));
-            }
-
-            $data['blogCategories'] = BlogCategory::where('status', '1')->orderBy('id', 'asc')->get();
-
-
-            // dd($request->from_date);
-            if (isset($request->blog_category) || isset($request->status) || isset($request->created_date)) {
-                // dd('s');
-                $blogs = Blog::where('status', 0);
-
-                if (!empty($request->blog_category)) {
-                    $blogs->where('blog_category_id', $blog_category);
-                }
-
-                if (!empty($request->status)) {
-                    $blogs->where('status', $status);
-                }
-                if (!empty($request->created_date)) {
-                    $blogs->whereDate('created_date', '<=', $created_date);
-                }
-                $data['blogs'] = $blogs->orderBy('id', 'desc')->get();
-            }
-
-            $data['roleCondition'] = $roleCondition;
-
-            return view($this->view . '.index', $data);
-        } else {
-            $data['blogs'] = Blog::where('status', 0)->orderBy('id', 'asc')->get();
-            return view($this->view . '.index', $data);
+        $query = Blog::with(['author', 'blogCategory']);
+        if (!$data['canPublish']) {
+            $query->where('user_id', Auth::id());
         }
+        if ($request->filled('blog_category')) {
+            $query->where('blog_category_id', $request->input('blog_category'));
+        }
+        if ($request->filled('status') && in_array((string) $request->status, ['0', '1'], true)) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('created_date')) {
+            $request->validate(['created_date' => 'date_format:Y-m-d']);
+            $query->whereDate('created_date', '<=', $request->created_date);
+        }
+        $data['blogs'] = $query->latest('id')->get();
+
+        return view($this->view.'.index', $data);
     }
 
-
-
-
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $data['title']  = $this->title;
-        $data['route']  = $this->route;
-        $data['view']   = $this->view;
-        $data['access'] = $this->access;
-
-        $data['blogCategories'] = BlogCategory::where('status', '1')->orderBy('id', 'asc')->get();
-
-        $data['users'] = User::where('status', 1)->get();
-
-
-
-        return view($this->view . '.create', $data);
+        $data = $this->data();
+        $data['blogCategories'] = BlogCategory::where('status', 1)->orderBy('title')->get();
+        $data['users'] = User::where('status', 'active')->orderBy('name')->get();
+        return view($this->view.'.create', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'blog_category' => 'required',
-            'author' => 'required',
-            'sub_title' => 'nullable|string',
-            'description' => 'nullable|string',
-            'attach' => 'nullable|image',
-        ]);
-
-        $roleCondition = RoleCondition::where('status', '1')->first();
-
-        try {
-            $blog = new Blog();
-            $blog->title = $request->title;
-            $blog->slug = Str::slug($request->title, '-');
-            $blog->blog_category_id = $request->blog_category;
-            $blog->user_id = $request->author;
-            $blog->sub_title = $request->sub_title;
-            $blog->button_more = $request->button_more;
-            $blog->button_link = $request->button_link;
-            $blog->created_date = $request->created_date;
-
-
-
-
-            if (Auth::user()->role_id == $roleCondition->super_admin_id) {
-                $blog->status = 1; // Active
-            } elseif (Auth::user()->role_id == $roleCondition->admin_id) {
-                $blog->status = 1; // Active
-            } elseif (Auth::user()->role_id == $roleCondition->manager_id) {
-                $blog->status = 1; // Inactive
-            } elseif (Auth::user()->role_id == $roleCondition->author_id) {
-                $blog->status = 0; // Inactive
-            } else {
-                $blog->status = 0; // Inactive
-            }
-
-
-            $blog->description = $request->description;
-
-
-            if ($request->hasFile('attach')) {
-                $blog->attach = $this->uploadImage($request, 'attach', $this->path, 450, 320);
-            }
-
-
-            $blog->save();
-            return redirect()->route($this->route . '.index')->with(['message' => 'Blog created successfully!', 'alert-type' => 'success']);
-        } catch (\Exception $e) {
-            return redirect()->back()->with(['message' => "Blog creation failed", 'alert-type' => 'error']);
-        }
+        $validated = $this->validateBlog($request);
+        $blog = new Blog();
+        $this->saveBlog($blog, $validated, $request);
+        return redirect()->route($this->route.'.index')->with('status', 'Blog created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id) {}
+    public function show(string $id)
+    {
+        return redirect()->route($this->route.'.edit', $id);
+    }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $blog = Blog::findOrFail($id);
-
-        $data['title']  = $this->title;
-        $data['route']  = $this->route;
-        $data['view']   = $this->view;
-        $data['access'] = $this->access;
-        $data['blog'] = $blog;
-
-        $data['roleCondition'] = RoleCondition::where('status', '1')->first();
-        $data['blogCategories'] = BlogCategory::orderBy('id', 'asc')->get();
-        $data['users'] = User::where('status', 1)->get();
-
-        return view($this->view . '.edit', $data);
+        $data = $this->data();
+        $data['blog'] = Blog::findOrFail($id);
+        abort_unless($this->canPublish() || $data['blog']->user_id === Auth::id(), 403);
+        $data['canPublish'] = $this->canPublish();
+        $data['blogCategories'] = BlogCategory::orderBy('title')->get();
+        $data['users'] = User::where('status', 'active')->orderBy('name')->get();
+        return view($this->view.'.edit', $data);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'blog_category' => 'required',
-            'author' => 'required',
-            'sub_title' => 'nullable|string',
-            'description' => 'nullable|string',
-            'attach' => 'nullable|image',
-        ]);
-
-        $roleCondition = RoleCondition::where('status', '1')->first();
-
-        try {
-            $blog = Blog::findOrFail($id);
-
-            $blog->title = $request->title;
-            $blog->slug = Str::slug($request->title, '-');
-            $blog->blog_category_id = $request->blog_category;
-            $blog->user_id = $request->author;
-            $blog->sub_title = $request->sub_title;
-            $blog->button_more = $request->button_more;
-
-            $blog->button_link = $request->button_link;
-            $blog->created_date = $request->created_date;
-            $blog->updated_date = $request->updated_date;
-
-
-
-            if (Auth::user()->role_id == $roleCondition->super_admin_id) {
-                $blog->status = $request->status == 1 ? 1 : 0; // Active
-            } elseif (Auth::user()->role_id == $roleCondition->admin_id) {
-                $blog->status = $request->status == 1 ? 1 : 0; // Active
-            } elseif (Auth::user()->role_id == $roleCondition->manager_id) {
-                $blog->status = $request->status == 1 ? 1 : 0; // Inactive
-            } elseif (Auth::user()->role_id == $roleCondition->author_id) {
-                $blog->status = 0; // Inactive
-            } else {
-                $blog->status = 0; // Inactive
-            }
-
-
-            if ($request->hasFile('attach')) {
-                $blog->attach = $this->updateImage($request, 'attach', $this->path, 450, 320, $blog, 'attach');
-            }
-
-            $blog->description = $request->description;
-            $blog->created_at = $request->created_at;
-            $blog->updated_at = $request->updated_at;
-
-            $blog->update();
-            return redirect()->back()->with(['message' => 'Blog updated successfully!', 'alert-type' => 'success']);
-        } catch (\Exception $e) {
-            return redirect()->back()->with(['message' => "Blog updation failed", 'alert-type' => 'error']);
-        }
+        $blog = Blog::findOrFail($id);
+        abort_unless($this->canPublish() || $blog->user_id === Auth::id(), 403);
+        $validated = $this->validateBlog($request, $blog);
+        $this->saveBlog($blog, $validated, $request);
+        return redirect()->route($this->route.'.index')->with('status', 'Blog updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-
-        $blog = Blog::find($id);
-        //Delete Attach
-        $this->deleteMedia($this->path, $blog);
-
-        //Delete Data
+        $blog = Blog::findOrFail($id);
+        abort_unless($this->canPublish() || $blog->user_id === Auth::id(), 403);
+        if (!empty($blog->attach)) {
+            $this->deleteMedia($this->path, $blog);
+        }
         $blog->delete();
+        return redirect()->route($this->route.'.index')->with('status', 'Blog deleted.');
+    }
 
-        $notification = array(
-            'message' => __('msg_deleted_successfully'),
-            'alert-type' => __('msg_success')
-        );
+    private function validateBlog(Request $request, ?Blog $blog = null): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:255', Rule::unique('blogs', 'title')->ignore($blog?->id)],
+            'sub_title' => ['nullable', 'string', 'max:255'],
+            'blog_category' => ['required', 'integer', Rule::exists('blog_categories', 'id')],
+            'author' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'button_more' => ['nullable', 'string', 'max:255'],
+            'button_link' => ['nullable', 'string', 'max:255'],
+            'created_date' => ['nullable', 'date_format:Y-m-d'],
+            'description' => ['nullable', 'string'],
+            'attach' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
+            'status' => ['nullable', 'in:0,1'],
+        ]);
+    }
 
-        return redirect()->back()->with($notification);
+    private function saveBlog(Blog $blog, array $validated, Request $request): void
+    {
+        $blog->title = $validated['title'];
+        $blog->slug = Str::slug($validated['title']) ?: 'post-'.Str::random(8);
+        $blog->sub_title = $validated['sub_title'] ?? null;
+        $blog->blog_category_id = $validated['blog_category'];
+        $blog->user_id = $this->canPublish() ? ($validated['author'] ?? Auth::id()) : Auth::id();
+        $blog->button_more = $validated['button_more'] ?? 'Read More';
+        $blog->button_link = $validated['button_link'] ?? null;
+        $blog->created_date = $validated['created_date'] ?? ($blog->created_date ?: now()->toDateString());
+        $blog->updated_date = now()->toDateString();
+        $blog->description = $validated['description'] ?? null;
+        $blog->status = $this->canPublish() ? ($validated['status'] ?? ($blog->exists ? $blog->status : 1)) : 0;
+        if ($request->hasFile('attach')) {
+            $blog->attach = $blog->exists
+                ? $this->updateImage($request, 'attach', $this->path, 450, 320, $blog, 'attach')
+                : $this->uploadImage($request, 'attach', $this->path, 450, 320);
+        }
+        $blog->save();
     }
 }
