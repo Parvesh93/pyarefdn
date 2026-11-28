@@ -37,7 +37,7 @@ class CommentController extends Controller
         $data['access'] = $this->access;
 
 
-        $data['comments'] = Comment::orderBy('id', 'desc')->get();
+        $data['comments'] = Comment::with('blog')->orderBy('id', 'desc')->get();
 
         //   dd($comments);
         return view($this->view . '.index', $data);
@@ -95,7 +95,9 @@ class CommentController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'email'],
-            'comment' => 'nullable|string',
+            'blog_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('blogs', 'id')],
+            'comment' => ['required', 'string', 'max:5000'],
+            'status' => ['required', 'in:0,1'],
         ]);
 
         try {
