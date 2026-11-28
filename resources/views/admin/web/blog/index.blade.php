@@ -1,209 +1,75 @@
-@section('title')
-    {{ $title }}
-@endsection
-
 @extends('admin.layouts.master')
-
+@section('title', 'All Blogs')
 @section('adminContent')
-<div class="pf-admin-page pf-admin-content-page" data-admin-module="blog">
-
-
-    <div class="max-w-7xl mx-4 my-4  p-6 bg-white shadow-lg ">
-        <!-- Heading -->
-        <div class="bg-white  border-l-4 border-blue-500">
-            <h2 class="text-2xl ml-1 font-bold text-gray-800 mb-6 border-b pb-3">{{ trans_choice('module_blog', 2) }}
-                {{ __('list') }}</h2>
-        </div>
-
-        <!-- Buttons -->
-        <div class="flex gap-3 mb-6">
-            <button
-                class="px-5 py-2.5 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 hover:scale-105 transition">
-                <a href="{{ route($route . '.create') }}"><i class="fa-regular fa-plus"></i> Add New</a>
-            </button>
-
-            <button
-                class="px-5 py-2.5 bg-teal-500 text-white rounded-lg shadow hover:bg-teal-600 hover:scale-105 transition flex items-center gap-2">
-
-                <a href="{{ route($route . '.index') }}"> <i class="fa-solid fa-rotate"></i> Refresh</a>
-            </button>
-        </div>
-
-
-        <!-- Filter Row -->
-        <form method="GET" action="{{ route($route . '.index') }}">
-            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6">
-                <!-- Categories -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                    <select name="blog_category"
-                        class="w-full px-2 py-2  bg-blue-50 border-0 border-b-2 border-blue-400 focus:outline-none focus:ring-0 focus:border-blue-600">
-                        <option value="">{{ 'All' }}</option>
-                        @foreach ($blogCategories as $category)
-                            <option value="{{ $category->id }}" @if ($selected_blog_category == $category->id) selected @endif>
-                                {{ $category->title }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-
-                <!-- Status -->
-                @if (Auth::user()->role_id == $roleCondition->super_admin_id ||
-                        Auth::user()->role_id == $roleCondition->admin_id ||
-                        Auth::user()->role_id == $roleCondition->manager_id)
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                        <select name="status"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2 border-blue-400 focus:outline-none focus:ring-0 focus:border-blue-600">
-                            <option value="">{{ 'All' }}</option>
-                            <option value="1" @if ($selected_status == '1') selected @endif>Active</option>
-                            <option value="0" @if ($selected_status == '0') selected @endif>InActive</option>
-
-                        </select>
-                    </div>
-                @elseif (Auth::user()->role_id == $roleCondition->author_id)
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                        <select name="status"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2 border-blue-400 focus:outline-none focus:ring-0 focus:border-blue-600">
-                            <option value="">{{ 'All' }}</option>
-                            <option value="0" @if ($selected_status == '0') selected @endif>InActive</option>
-
-                        </select>
-                    </div>
-                @endif
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Create Date</label>
-                    <input type="date" name="created_date"
-                        class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2 border-blue-400 focus:outline-none focus:ring-0 focus:border-blue-600"
-                        value="{{ $selected_created_date }}" />
-                </div>
-
-                <!-- Search Button -->
-                <div class="flex items-center mt-6">
-                    <!-- Search Button -->
-                    <button type="submit"
-                        class="h-[42px] px-6 bg-blue-500 text-white rounded-md shadow hover:bg-blue-600 hover:scale-105 flex items-center justify-center gap-2">
-                        Search
-                    </button>
-                </div>
-
-
-            </div>
-        </form>
-
-
+<main class="pf-admin-page" style="max-width:1500px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px">
+    <div><div style="font-size:11px;color:#f46226;font-weight:800;letter-spacing:.12em">CONTENT MANAGEMENT</div>
+      <h1 style="font-size:28px;font-weight:800;color:#16163f;margin:7px 0">All Blogs</h1>
+      <p style="font-size:13px;color:#777f91;margin:0">Manage articles, publication status and authors.</p>
     </div>
-    <!-- [ Main Content ] start -->
-    <div class="grid grid-cols-1 md:grid-cols-1  items-start">
-
-
-        <!-- Right Table -->
-        <div class="col-span-2 my-3 mr-3 mx-4 mt-3 bg-white overflow-x-auto shadow-lg">
-            <div class="bg-white  p-6">
-                {{-- <div class="bg-white shadow-sm border-l-4 border-blue-500">
-                    <h5 class="pl-1 text-lg font-semibold  mb-4">Project </h5>
-                </div> --}}
-
-                <div class="overflow-x-auto">
-                    <table id="basic-table" class="display stripe hover w-full  text-sm border border-gray-200 ">
-                        <thead class="bg-blue-500 text-white ">
-                            <tr>
-                                <th class="px-4 py-2 text-left font-medium ">#</th>
-                                <th class="px-4 py-2 text-left font-medium ">Title</th>
-                                <th class="px-4 py-2 text-left font-medium ">Sub Title</th>
-                                <th class="px-4 py-2 text-left font-medium ">Author</th>
-                                <th class="px-4 py-2 text-left font-medium ">Category</th>
-                                <th class="px-4 py-2 text-left font-medium ">Created At</th>
-                                <th class="px-4 py-2 text-left font-medium ">Updated At</th>
-                                <th class="px-4 py-2 text-left font-medium ">Image</th>
-                                <th class="px-4 py-2 text-left font-medium ">Status</th>
-                                <th class="px-4 py-2 text-left font-medium ">Action</th>
-                            </tr>
-                        </thead>
-                        @php use Illuminate\Support\Str; @endphp
-                        @isset($blogs)
-                            <tbody class="divide-y divide-gray-100">
-                                @foreach ($blogs as $index => $row)
-                                    <tr>
-                                        <td class="px-4 py-2">{{ $index + 1 }}</td>
-                                        <td class="px-4 py-2">{{ $row->title }}</td>
-                                        
-                                        <td class="px-4 py-2">{{ Str::limit($row->sub_title, 50, '...') }}</td>
-                                        <td class="px-4 py-2">{{ $row->author->name }}</td>
-                                        <td class="px-4 py-2">{{ $row->blogCategory->title ?? '' }}</td>
-                                        <td class="px-4 py-2">{{ \Carbon\Carbon::parse($row->created_date)->format('d F Y') }}</td>
-                                        <td class="px-4 py-2">{{ \Carbon\Carbon::parse($row->updated_date)->format('d F Y') }}</td>
-
-                                        <td class="px-4 py-2">
-                                            <img class="w-20 h-10 rounded" src="{{ asset('uploads/blog/' . $row->attach) }}"
-                                                alt="">
-                                        </td>
-                                        <td>
-                                            @if ($row->status == 1)
-                                                <span
-                                                    class="px-3 py-1 text-xs font-semibold rounded-full bg-green-500 text-white">
-                                                    {{ 'Active' }}
-                                                </span>
-                                            @else
-                                                <span
-                                                    class="px-3 py-1 text-xs font-semibold rounded-full bg-red-500 text-white">
-                                                    {{ 'Inactive' }}
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-2 flex  space-x-2">
-                                            <button onclick="openModal('showModal-{{ $row->id }}')"
-                                                class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded shadow">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            @include('admin.web.blog.view')
-
-                                            <button type="button"
-                                                class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-                                                <a href="{{ route($route . '.edit', $row->id) }}"><i
-                                                        class="far fa-edit"></i></a>
-                                            </button>
-
-
-
-                                            <button onclick="openModal('deleteModal-{{ $row->id }}')"
-                                                class="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-700 shadow">
-                                                <i class="fas fa-trash-alt"></i>
-                                            </button>
-
-                                            @include('admin.common.delete')
-                                        </td>
-                                    </tr>
-                                @endforeach
-
-
-
-                            </tbody>
-                        @endisset
-
-                    </table>
+    @can('blog-create')
+      <a href="{{ route('admin.blog.create') }}" style="background:#f46226;color:white;border-radius:8px;padding:12px 18px;text-decoration:none;font-size:12px;font-weight:800">+ Create Blog</a>
+    @endcan
+  </div>
+  @if(session('status'))<p role="status" style="padding:12px 16px;background:#ecfbf4;color:#176c4c;border-radius:8px">{{ session('status') }}</p>@endif
+  @if($errors->any())<p role="alert" style="padding:12px 16px;background:#fff1ed;color:#af4230;border-radius:8px">{{ $errors->first() }}</p>@endif
+  <form method="GET" action="{{ route('admin.blog.index') }}" style="display:flex;align-items:end;gap:13px;flex-wrap:wrap;padding:20px;border:1px solid #e9eaf0;background:white;border-radius:12px;margin-bottom:19px">
+    <label style="font-size:12px;font-weight:700;color:#626a7b">Category
+      <select name="blog_category" style="display:block;margin-top:6px;padding:9px;border:1px solid #e3e5ec;border-radius:7px;min-width:160px">
+        <option value="">All categories</option>
+        @foreach($blogCategories as $category)
+          <option value="{{ $category->id }}" @selected((string)$selected_blog_category === (string)$category->id)>{{ $category->title }}</option>
+        @endforeach
+      </select>
+    </label>
+    <label style="font-size:12px;font-weight:700;color:#626a7b">Status
+      <select name="status" style="display:block;margin-top:6px;padding:9px;border:1px solid #e3e5ec;border-radius:7px;min-width:140px">
+        <option value="">All</option><option value="1" @selected((string)$selected_status === '1')>Published</option><option value="0" @selected((string)$selected_status === '0')>Draft</option>
+      </select>
+    </label>
+    <label style="font-size:12px;font-weight:700;color:#626a7b">Created before
+      <input name="created_date" type="date" value="{{ $selected_created_date }}" style="display:block;margin-top:6px;padding:9px;border:1px solid #e3e5ec;border-radius:7px">
+    </label>
+    <button type="submit" style="background:#16163f;color:white;border:0;border-radius:7px;padding:11px 17px;font-size:12px;font-weight:700">Filter</button>
+    <a href="{{ route('admin.blog.index') }}" style="color:#555f73;text-decoration:none;font-size:12px;padding:10px">Reset</a>
+  </form>
+  <section style="background:white;border:1px solid #e9eaf0;border-radius:12px;overflow:hidden">
+    <div style="padding:18px 21px;border-bottom:1px solid #eef0f4;font-size:15px;font-weight:800;color:#16163f">{{ $blogs->count() }} articles</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;min-width:760px;border-collapse:collapse;font-size:12px">
+        <thead style="background:#f8f9fc;color:#71798a"><tr><th style="padding:14px;text-align:left">Article</th><th style="text-align:left;padding:14px">Category</th><th style="text-align:left;padding:14px">Author</th><th style="text-align:left;padding:14px">Date</th><th style="text-align:left;padding:14px">Status</th><th style="text-align:left;padding:14px">Actions</th></tr></thead>
+        <tbody>
+          @forelse($blogs as $blog)
+            <tr style="border-top:1px solid #eef0f3">
+              <td style="padding:12px 14px;min-width:230px">
+                <div style="display:flex;align-items:center;gap:11px">
+                  @if($blog->attach)<img src="{{ asset('uploads/blog/'.$blog->attach) }}" alt="" style="height:45px;width:68px;border-radius:6px;object-fit:cover">@endif
+                  <div><strong style="display:block;color:#232746">{{ $blog->title }}</strong><small style="color:#8891a1">{{ \Illuminate\Support\Str::limit($blog->sub_title, 60) }}</small></div>
                 </div>
-            </div>
-        </div>
-
-
+              </td>
+              <td style="padding:12px 14px">{{ $blog->blogCategory?->title ?? 'Uncategorized' }}</td>
+              <td style="padding:12px 14px">{{ $blog->author?->name ?? 'Pyare Foundation' }}</td>
+              <td style="padding:12px 14px">{{ $blog->created_date ? \Carbon\Carbon::parse($blog->created_date)->format('d M Y') : $blog->created_at?->format('d M Y') }}</td>
+              <td style="padding:12px 14px"><span style="font-weight:700;color:{{ $blog->status ? '#23865b' : '#b56526' }}">{{ $blog->status ? 'Published' : 'Draft' }}</span></td>
+              <td style="padding:12px 14px">
+                <div style="display:flex;gap:9px;align-items:center">
+                  @if($blog->status && $blog->slug)<a href="{{ route('blog.details',['id'=>$blog->id,'slug'=>$blog->slug]) }}" target="_blank" rel="noopener" style="color:#344279">View</a>@endif
+                  @can('blog-edit')<a href="{{ route('admin.blog.edit',$blog->id) }}" style="color:#f46226;font-weight:800">Edit</a>@endcan
+                  @can('blog-delete')
+                  <form method="POST" action="{{ route('admin.blog.destroy',$blog->id) }}" onsubmit="return confirm('Delete this blog?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" style="border:0;background:none;color:#b74439;font-weight:800;cursor:pointer">Delete</button>
+                  </form>
+                  @endcan
+                </div>
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="6" style="padding:38px;text-align:center;color:#858c9a">No blogs found. Create your first article to get started.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
-
-
-    <script>
-        function previewImage(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const previewContainer = document.getElementById("preview-container");
-                const previewImage = document.getElementById("preview-image");
-
-                previewImage.src = URL.createObjectURL(file);
-                previewContainer.classList.remove("hidden");
-            }
-        }
-    </script>
-
-</div>
+  </section>
+</main>
 @endsection
