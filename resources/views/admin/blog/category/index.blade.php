@@ -1,126 +1,58 @@
-@section('title')
-    {{ $title }}
-@endsection
-
 @extends('admin.layouts.master')
-
+@section('title', 'Blog Categories')
 @section('adminContent')
-<div class="pf-admin-page pf-admin-content-page" data-admin-module="category">
-
-    <!-- [ Main Content ] start -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-        <!-- Left Form -->
-        <div class="col-span-1 ml-3 my-3 ">
-            <form action="{{ route($route . '.store') }}" method="POST" enctype="multipart/form-data"
-                class="space-y-3 bg-white shadow-md rounded p-6">
-                @csrf
-                <div>
-                    <div class="bg-white shadow-sm border-l-4 border-blue-500 mb-4">
-                        <h5 class="pl-1 text-lg font-semibold mb-4">Create {{ $title }}</h5>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title <span
-                            class="text-red-500">*</span></label>
-                    <input type="text" name="title"
-                        class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                        value="{{ old('title') }}" placeholder="Enter title" required />
-                </div>
-
-                 <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700">Description </label>
-                    <textarea id="description" name="description" rows="4"
-                        class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                        placeholder="Write description..." >{{ old('description') }}</textarea>
-
-                </div>
-
-               
-                <button type="submit"
-                    class="w-full py-2 px-4 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow">
-                    <i class="fas fa-check mr-2"></i> Save
-                </button>
-            </form>
-        </div>
-
-        <!-- Right Table -->
-        <div class="col-span-2 my-3 mr-3 bg-white overflow-x-auto shadow-lg">
-            <div class="bg-white  p-6">
-                <div class="bg-white shadow-sm border-l-4 border-blue-500">
-                    <h5 class="pl-1 text-lg font-semibold  mb-4">{{ trans_choice('module_blog_category', 2) }}
-                        {{ __('list') }}</h5>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table id="basic-table" class="display stripe hover w-full  text-sm border border-gray-200 ">
-                        <thead class="bg-blue-500 text-white ">
-                            <tr>
-                                <th class="px-4 py-2 text-left font-medium ">#</th>
-                                <th class="px-4 py-2 text-left font-medium ">Title</th>
-                                <th class="px-4 py-2 text-left font-medium ">Slug</th>
-
-                                <th class="px-4 py-2 text-left font-medium ">Status</th>
-                                <th class="px-4 py-2 text-left font-medium ">Action</th>
-                            </tr>
-                        </thead>
-                        @isset($blogCategories)
-                            <tbody class="divide-y divide-gray-100">
-                                @foreach ($blogCategories as $index => $row)
-                                    <tr>
-                                        <td class="px-4 py-2">{{ $index + 1 }}</td>
-                                        <td class="px-4 py-2">{{ $row->title }}</td>
-                                        <td class="px-4 py-2">{{ $row->slug }}</td>
-                                       
-                                        <td>
-                                            @if ($row->status == 1)
-                                                <span
-                                                    class="px-3 py-1 text-xs font-semibold rounded-full bg-green-500 text-white">
-                                                    {{ 'Active' }}
-                                                </span>
-                                            @else
-                                                <span
-                                                    class="px-3 py-1 text-xs font-semibold rounded-full bg-red-500 text-white">
-                                                    {{ 'Inactive' }}
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-2 flex  space-x-2">
-                                            <button
-                                                class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded shadow">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-
-                                            <button type="button"
-                                                onclick="document.getElementById('editModal-{{ $row->id }}').classList.remove('hidden')"
-                                                class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
-                                                <i class="far fa-edit"></i>
-                                            </button>
-                                            @include($view.'.edit')
-
-
-                                            <button onclick="openModal('deleteModal-{{ $row->id }}')"
-                                                class="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-700 shadow">
-                                                <i class="fas fa-trash-alt"></i>
-                                            </button>
-
-                                            @include('admin.common.delete')
-                                        </td>
-                                    </tr>
-                                @endforeach
-
-
-
-                            </tbody>
-                        @endisset
-
-                    </table>
-                </div>
+<main class="pf-admin-page" style="max-width:1320px">
+  <div style="margin-bottom:23px"><div style="color:#f46226;font-weight:800;font-size:11px;letter-spacing:.12em">CONTENT MANAGEMENT / BLOGS</div><h1 style="font-size:28px;font-weight:800;color:#16163f;margin:8px 0">Blog Categories</h1><p style="font-size:13px;color:#7b8290">Organise articles into topics and control visibility.</p></div>
+  @if(session('status'))<div role="status" style="background:#ebfaf1;color:#257550;border-radius:8px;padding:13px;margin-bottom:16px">{{ session('status') }}</div>@endif
+  @if($errors->any())<div role="alert" style="background:#fff1ed;color:#a73524;border-radius:8px;padding:13px;margin-bottom:16px">{{ $errors->first() }}</div>@endif
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));align-items:start;gap:18px">
+    @can('blog-category-create')
+    <form method="POST" action="{{ route('admin.category.store') }}" style="background:white;border:1px solid #e9eaf0;border-radius:12px;padding:23px">
+      @csrf
+      <h2 style="font-weight:800;color:#16163f;font-size:17px;margin:0 0 20px">Add Category</h2>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Category Name *
+        <input name="title" value="{{ old('title') }}" required maxlength="255" style="display:block;width:100%;border:1px solid #e3e6ec;padding:11px;border-radius:8px;margin-top:6px">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70;margin-top:15px">Description
+        <textarea name="description" rows="4" style="display:block;width:100%;border:1px solid #e3e6ec;padding:11px;border-radius:8px;margin-top:6px">{{ old('description') }}</textarea>
+      </label>
+      <button type="submit" style="background:#f46226;color:white;font-weight:800;font-size:12px;padding:12px 21px;border-radius:8px;margin-top:18px;border:0">Create Category</button>
+    </form>
+    @endcan
+    <section style="background:white;border:1px solid #e9eaf0;border-radius:12px;overflow:hidden">
+      <h2 style="font-size:17px;font-weight:800;padding:22px;margin:0;color:#16163f;border-bottom:1px solid #eef0f4">Categories ({{ $blogCategories->count() }})</h2>
+      @forelse($blogCategories as $category)
+        <div style="padding:18px 22px;border-bottom:1px solid #eef0f4">
+          <form id="category-{{ $category->id }}" method="POST" action="{{ route('admin.category.update',$category->id) }}">
+            @csrf @method('PUT')
+            <label style="font-size:12px;font-weight:700;color:#555d70">Name
+              <input name="title" value="{{ $category->title }}" required style="width:100%;display:block;border:1px solid #e3e6ec;padding:10px;border-radius:8px;margin:6px 0">
+            </label>
+            <label style="font-size:12px;font-weight:700;color:#555d70">Description
+              <textarea name="description" rows="2" style="width:100%;display:block;border:1px solid #e3e6ec;padding:10px;border-radius:8px;margin:6px 0">{{ $category->description }}</textarea>
+            </label>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px">
+              <select name="status" aria-label="Category status" style="border:1px solid #e3e6ec;padding:8px;border-radius:7px">
+                <option value="1" @selected($category->status == 1)>Active</option>
+                <option value="0" @selected($category->status == 0)>Hidden</option>
+              </select>
+              <span style="font-size:11px;color:#8b93a2">{{ $category->blogs_count }} articles</span>
+              @can('blog-category-edit')<button type="submit" style="border:0;background:#16163f;color:white;padding:10px 13px;border-radius:7px;font-size:12px">Save</button>@endcan
             </div>
+          </form>
+          @can('blog-category-delete')
+            @if($category->blogs_count === 0)
+              <form method="POST" action="{{ route('admin.category.destroy',$category->id) }}" onsubmit="return confirm('Delete this category?')" style="margin-top:9px">
+                @csrf @method('DELETE')
+                <button type="submit" style="border:0;background:none;color:#b6443a;font-size:11px;cursor:pointer">Delete category</button>
+              </form>
+            @endif
+          @endcan
         </div>
-
-
-    </div>
-
-</div>
+      @empty
+        <p style="padding:23px;color:#8891a0;font-size:12px">No categories yet. Add one to begin publishing.</p>
+      @endforelse
+    </section>
+  </div>
+</main>
 @endsection
