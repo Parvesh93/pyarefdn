@@ -28,64 +28,63 @@
     <!-- Script to Load Sidebar and Navbar -->
 
     {{-- TinyMCE  --}}
-    <script src="{{ asset('backend/tiny-myce/js/tinymce.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="no-referrer"></script>
 
     <!-- FullCalendar JS -->
-    <script src="{{ asset('backend/calender/js/index.global.min.js') }}"></script>
-
-
-
-
-
-    <script type="text/javascript">
+    <script src="{{ asset('backend/calender/js/index    <script type="text/javascript">
         "use strict";
-        tinymce.init({
-            selector: '#texteditor',
-            plugins: [
-                'advlist', 'autolink', 'link', 'image', 'lists', 'charmap', 'preview', 'anchor', 'pagebreak',
-                'searchreplace', 'wordcount', 'visualblocks', 'code', 'fullscreen', 'insertdatetime', 'media',
-                'table', 'emoticons', 'help'
-            ],
-            toolbar: 'undo redo | styles | bold italic underline | alignleft aligncenter alignright alignjustify | ' +
-                'bullist numlist outdent indent | link image media | preview code fullscreen',
-            height: 200,
-            setup: function(editor) {
-                editor.on('init change', function() {
-                    editor.save();
-                });
-            },
-            image_title: true,
-            automatic_uploads: true,
-            images_upload_url: '/upload',
-            file_picker_types: 'image',
-            images_upload_handler: function(blobInfo, success, failure) {
-                var xhr, formData;
-                xhr = new XMLHttpRequest();
-                xhr.withCredentials = false;
-                xhr.open('POST', '{{ route('admin.upload-image') }}');
-                var token = '{{ csrf_token() }}';
-                xhr.setRequestHeader("X-CSRF-Token", token);
-                xhr.onload = function() {
-                    var json;
-                    if (xhr.status != 200) {
-                        failure('HTTP Error: ' + xhr.status);
-                        return;
-                    }
-                    json = JSON.parse(xhr.responseText);
+        // Community distribution of TinyMCE, licensed under GPLv2+.
+        // This uses the packaged editor rather than the Tiny Cloud service.
+        if (document.querySelector('#texteditor') && window.tinymce) {
+            tinymce.init({
+                selector: '#texteditor',
+                base_url: 'https://cdn.jsdelivr.net/npm/tinymce@7.9.1',
+                suffix: '.min',
+                license_key: 'gpl',
+                promotion: false,
+                branding: false,
+                menubar: 'edit view insert format tools table',
+                plugins: 'advlist autolink link image lists charmap preview anchor searchreplace wordcount visualblocks code fullscreen insertdatetime media table emoticons help',
+                toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media | preview code fullscreen',
+                height: 360,
+                image_title: true,
+                automatic_uploads: true,
+                file_picker_types: 'image',
+                images_upload_handler: function(blobInfo) {
+                    return new Promise(function(resolve, reject) {
+                        var xhr = new XMLHttpRequest();
+                        xhr.open('POST', @json(route('admin.upload-image')));
+                        xhr.setRequestHeader('X-CSRF-TOKEN', @json(csrf_token()));
+                        xhr.onload = function() {
+                            if (xhr.status < 200 || xhr.status >= 300) {
+                                reject('Image upload failed (HTTP ' + xhr.status + ')');
+                                return;
+                            }
+                            try {
+                                var result = JSON.parse(xhr.responseText);
+                                if (!result || typeof result.location !== 'string') {
+                                    reject('Upload did not return a valid image URL.');
+                                    return;
+                                }
+                                resolve(result.location);
+                            } catch (e) {
+                                reject('Invalid upload response.');
+                            }
+                        };
+                        xhr.onerror = function() { reject('Network error during image upload.'); };
+                        var data = new FormData();
+                        data.append('file', blobInfo.blob(), blobInfo.filename());
+                        xhr.send(data);
+                    });
+                },
+                setup: function(editor) {
+                    editor.on('change keyup undo redo', function() { editor.save(); });
+                }
+            });
+        }
+    </script>
 
-                    if (!json || typeof json.location != 'string') {
-                        failure('Invalid JSON: ' + xhr.responseText);
-                        return;
-                    }
-                    success(json.location);
-                };
-                formData = new FormData();
-                formData.append('file', blobInfo.blob(), blobInfo.filename());
-                xhr.send(formData);
-            },
-
-            directionality: 'ltr',
-            language: 'en',
+e: 'en',
         });
     </script>
 
