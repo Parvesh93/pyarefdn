@@ -175,6 +175,43 @@ class WebsiteDemoContentSeeder extends Seeder
             ]);
         }
 
+        // The original blogs migration omitted slug, author and category.
+        // Set those fields on seeded demo articles only; never alter other
+        // articles or create any staff, donor or member account.
+        if (Schema::hasTable('blog_categories') && Schema::hasTable('blogs')) {
+            $this->put('blog_categories', 'slug', [
+                'title' => 'Community Updates', 'slug' => 'community-updates',
+                'description' => 'Community health, education and foundation updates',
+                'status' => 1,
+            ]);
+            $categoryId = DB::table('blog_categories')->where('slug','community-updates')->value('id');
+            foreach ([
+                'Why Community Health Awareness Matters',
+                'Learning and Empowerment Through Education',
+                'Supporting Women’s Wellbeing',
+            ] as $title) {
+                $record = DB::table('blogs')->where('title', $title)->first();
+                if (!$record) continue;
+                $patch = [];
+                if (Schema::hasColumn('blogs','slug') && !$record->slug) {
+                    $patch['slug'] = \Illuminate\Support\Str::slug($title);
+                }
+                if (Schema::hasColumn('blogs','blog_category_id') && !$record->blog_category_id) {
+                    $patch['blog_category_id'] = $categoryId;
+                }
+                if (Schema::hasColumn('blogs','created_date') && !$record->created_date) {
+                    $patch['created_date'] = now()->toDateString();
+                }
+                if (Schema::hasColumn('blogs','updated_date') && !$record->updated_date) {
+                    $patch['updated_date'] = now()->toDateString();
+                }
+                if ($patch) {
+                    $patch['updated_at'] = now();
+                    DB::table('blogs')->where('id',$record->id)->update($patch);
+                }
+            }
+        }
+
         $this->command?->info('Demo CMS content restored. No donor, donation, volunteer or member records were created.');
     }
 
