@@ -317,7 +317,8 @@
              <div class="group">
                  <li>
                      <a href="{{ route('admin.reports.index') }}"
-                         class="flex items-center gap-2 px-3 py-2 rounded hover:bg-[#004f4f]">
+                         aria-current="{{ request()->routeIs('admin.reports.*') ? 'page' : 'false' }}"
+                         class="flex items-center gap-2 px-3 py-2 rounded hover:bg-[#004f4f] {{ request()->routeIs('admin.reports.*') ? 'bg-[#004f4f] text-white' : '' }}">
                          <img src="{{ asset('uploads/images/icon/report.svg') }}" alt="Icon" class="w-5 h-5" />
                          Reports
                      </a>
