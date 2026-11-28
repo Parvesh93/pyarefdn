@@ -1,218 +1,73 @@
-@section('title')
-    Create {{ $title }}
-@endsection
-
 @extends('admin.layouts.master')
-
+@section('title', isset($blog) ? 'Edit Blog' : 'Create Blog')
 @section('adminContent')
-<div class="pf-admin-page pf-admin-content-page" data-admin-module="blog">
-
-    <div class="max-w-7xl mx-10 my-4  p-6 bg-white shadow-lg ">
-        <div class="bg-white shadow-sm border-l-4 border-blue-500 mb-6">
-            <div class="px-5 py-2">
-                <h1 class="text-xl font-medium text-gray-800">Create {{ $title }}</h1>
-            </div>
-            <!-- Action Buttons -->
-
-        </div>
-
-
-        <div class="mb-6 flex gap-3">
-            <button
-                class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded flex items-center gap-2 transition-colors">
-                <a href="{{ route($route . '.index') }}"><i class="fas fa-arrow-left"></i> Back</a>
-            </button>
-            <button
-                class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded flex items-center gap-2 transition-colors">
-                <a href="{{ route($route . '.create') }}"><i class="fas fa-sync-alt"></i> Refresh</a>
-            </button>
-        </div>
+<main class="pf-admin-page" style="max-width:1150px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px;flex-wrap:wrap">
+    <div><div style="color:#f46226;font-size:11px;font-weight:800;letter-spacing:.12em">CONTENT MANAGEMENT / BLOGS</div>
+    <h1 style="font-size:27px;color:#16163f;font-weight:800;margin:8px 0">{{ isset($blog) ? 'Edit Blog Article' : 'Create Blog Article' }}</h1></div>
+    <a href="{{ route('admin.blog.index') }}" style="text-decoration:none;color:#555e77;font-size:13px;font-weight:700">Back to blogs</a>
+  </div>
+  @if($errors->any())<div role="alert" style="background:#fff1ed;color:#a73524;padding:15px;border-radius:9px;margin-bottom:19px"><strong>Please correct:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+  @if($blogCategories->isEmpty())
+    <div style="padding:15px 18px;border:1px solid #efd9ab;background:#fffaee;border-radius:9px;margin-bottom:18px;color:#70531c">
+      Create a blog category before publishing an article. <a href="{{ route('admin.category.index') }}" style="font-weight:800;color:#9d5f18">Manage categories</a>
     </div>
-
-    <!-- [ Main Content ] start -->
-    <div class="grid grid-cols-1 md:grid-cols-1  items-start">
-        <!-- Left Form -->
-        <div class="col-span-1 mx-10 my-5   ">
-            <form action="{{ route($route . '.store') }}" method="POST" enctype="multipart/form-data"
-                class="space-y-3 bg-white shadow-md rounded p-6">
-                @csrf
-
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title <span
-                                class="text-red-500">*</span></label>
-                        <input type="text" name="title"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                            value="{{ old('title') }}" placeholder="Enter title" required />
-                    </div>
-
-                    <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Sub Title </label>
-                        <input type="text" name="sub_title"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                            value="{{ old('sub_title') }}" placeholder="Enter sub title" />
-                    </div>
-
-
-
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                    <div>
-                        <label for="button_more" class="block text-sm font-medium text-gray-700 mb-1">Button More </label>
-                        <input type="text" name="button_more"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                            value="{{ old('button_more') }}" placeholder="Enter button more" />
-                    </div>
-
-                    <div>
-                        <label for="button_link" class="block text-sm font-medium text-gray-700 mb-1">Button Link </label>
-                        <input type="text" name="button_link"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                            value="{{ old('button_link') }}" placeholder="Enter button link" />
-                    </div>
-
-                </div>
-
-
-
-                <div class="grid grid-cols-1 md:grid-cols-1">
-
-                    <div>
-                        <label for="blog_category" class="block text-sm font-medium text-gray-700 mb-1">Blog Category <span
-                                class="text-red-500">*</span>
-                        </label>
-                        <select name="blog_category"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400" required>
-                            <option value="">Select a category</option>
-                            @foreach ($blogCategories as $category)
-                                <option value="{{ $category->id }}">{{ $category->title }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-
-                    
-
-                </div>
-
-
-
-                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                    <div>
-                        
-                        <label for="created_date" class="block text-sm font-medium text-gray-700 mb-1">Created At <span
-                                class="text-red-500">*</span></label>
-                        <input type="date" name="created_date"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                            value="{{ old('created_date') }}" placeholder="Enter created at" />
-                    
-                    </div>
-
-
-                    <div>
-                        <label for="author" class="block text-sm font-medium text-gray-700 mb-1">
-                            Authors <span class="text-red-500">*</span>
-                        </label>
-                        <select name="author"
-                            class="w-full px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                            required>
-                            <option value="">{{ __('select') }}</option>
-                            @foreach ($users as $user)
-                                <option value="{{ $user->id }}" @if (old('author') == $user->id) selected @endif>
-                                    {{ $user->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                </div>
-
-
-
-
-                
-
-
-                <div>
-                    <label for="attach" class="block text-sm font-medium text-gray-700 mb-1">
-                        Photo
-                        <span class="text-xs text-gray-500">(300px width)</span>
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <div class="flex flex-col items-center justify-center w-full">
-                        <!-- Upload Box -->
-                        <label for="attach"
-                            class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition duration-200 ease-in-out">
-
-                            <!-- Upload Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-gray-400" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M7 16V4m0 0l-4 4m4-4l4 4m6 8h-6a2 2 0 01-2-2V4m8 4h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V10a2 2 0 012-2h2" />
-                            </svg>
-
-                            <!-- Text -->
-                            <p class="mt-2 text-sm text-gray-500">
-                                <span class="font-medium text-blue-600">Click to upload</span> or drag & drop
-                            </p>
-                            <p class="text-xs text-gray-400">PNG, JPG (max 500px width)</p>
-
-                            <input id="attach" name="attach" type="file" class="hidden"
-                                onchange="previewImage(event)" />
-                        </label>
-
-                        <!-- Preview Box -->
-                        <div id="preview-container" class="mt-4 hidden w-full">
-                            <p class="text-xs text-gray-700 mb-1">Preview:</p>
-                            <div class="w-full max-h-80 overflow-hidden rounded-lg shadow-md border">
-                                <img id="preview-image" src="" alt="Uploaded Image Preview"
-                                    class="w-full h-[130px] object-cover" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Description -->
-                <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700">Description <span
-                            class="text-red-500">*</span></label>
-                    <textarea id="texteditor" name="editor2" rows="4"
-                        class="w-full textarea px-2 py-2 bg-blue-50 border-0 border-b-2  focus:outline-none focus:ring-0 focus:border-blue-400"
-                        placeholder="Write description...">{{ old('description') }}</textarea>
-
-                </div>
-
-
-                <button type="submit"
-                    class="py-2 px-4 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow">
-                    <i class="fas fa-check mr-2"></i> Create
-                </button>
-            </form>
-        </div>
-
-
-
-
+  @endif
+  <form method="POST" action="{{ isset($blog) ? route('admin.blog.update',$blog->id) : route('admin.blog.store') }}" enctype="multipart/form-data" style="padding:clamp(18px,3vw,31px);background:white;border:1px solid #e9eaf0;border-radius:13px;box-shadow:0 5px 25px #20234009">
+    @csrf
+    @if(isset($blog)) @method('PUT') @endif
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:19px">
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Title *
+        <input name="title" type="text" maxlength="255" required value="{{ old('title',$blog->title ?? '') }}" placeholder="Enter article title" style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Subtitle
+        <input name="sub_title" type="text" maxlength="255" value="{{ old('sub_title',$blog->sub_title ?? '') }}" placeholder="Short summary" style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Category *
+        <select name="blog_category" required style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+          <option value="">Choose category</option>
+          @foreach($blogCategories as $category)
+            <option value="{{ $category->id }}" @selected((string)old('blog_category',$blog->blog_category_id ?? '') === (string)$category->id)>{{ $category->title }}</option>
+          @endforeach
+        </select>
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Author
+        <select name="author" style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+          <option value="">Current administrator</option>
+          @foreach($users as $user)
+            <option value="{{ $user->id }}" @selected((string)old('author',$blog->user_id ?? '') === (string)$user->id)>{{ $user->name }}</option>
+          @endforeach
+        </select>
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Publication date
+        <input name="created_date" type="date" value="{{ old('created_date',$blog->created_date ?? now()->toDateString()) }}" style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Featured image (JPG, PNG, WEBP, max 4 MB)
+        <input name="attach" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:7px;padding:10px;border:1px solid #e2e5ed;border-radius:8px">
+        @if(!empty($blog?->attach))<img src="{{ asset('uploads/blog/'.$blog->attach) }}" alt="Current featured image" style="width:160px;height:95px;object-fit:cover;border-radius:8px;margin-top:10px">@endif
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Button label (optional)
+        <input name="button_more" type="text" maxlength="255" value="{{ old('button_more',$blog->button_more ?? 'Read More') }}" style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70">Button link (optional)
+        <input name="button_link" type="text" maxlength="255" value="{{ old('button_link',$blog->button_link ?? '') }}" style="display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+      </label>
     </div>
-
-
-    <script>
-        function previewImage(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const previewContainer = document.getElementById("preview-container");
-                const previewImage = document.getElementById("preview-image");
-
-                previewImage.src = URL.createObjectURL(file);
-                previewContainer.classList.remove("hidden");
-            }
-        }
-    </script>
-
-</div>
+    @if(auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Manager']) || auth()->user()->can('blog-edit'))
+      <label style="display:block;font-size:12px;font-weight:700;color:#555d70;margin-top:19px">Publication status
+        <select name="status" style="display:block;width:100%;max-width:320px;margin-top:7px;padding:12px;border:1px solid #e2e5ed;border-radius:8px">
+          <option value="1" @selected((string)old('status',$blog->status ?? '1') === '1')>Published</option>
+          <option value="0" @selected((string)old('status',$blog->status ?? '1') === '0')>Draft</option>
+        </select>
+      </label>
+    @endif
+    <label style="display:block;font-size:12px;font-weight:700;color:#555d70;margin-top:19px">Article content
+      <textarea name="description" id="texteditor" rows="14" style="display:block;width:100%;margin-top:7px;padding:14px;border:1px solid #e2e5ed;border-radius:8px" placeholder="Write article content here...">{{ old('description',$blog->description ?? '') }}</textarea>
+    </label>
+    <div style="display:flex;justify-content:end;gap:14px;align-items:center;margin-top:25px">
+      <a href="{{ route('admin.blog.index') }}" style="text-decoration:none;font-size:12px;font-weight:800;color:#626979">Cancel</a>
+      <button type="submit" @disabled($blogCategories->isEmpty()) style="border:0;background:#f46226;color:white;padding:12px 21px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer">{{ isset($blog) ? 'Save Changes' : 'Create Blog' }}</button>
+    </div>
+  </form>
+</main>
 @endsection
