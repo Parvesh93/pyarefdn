@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CommentController as AdminCommentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\DonarController;
 use App\Http\Controllers\Admin\DonationController;
 use App\Http\Controllers\Admin\DonationReceiviedController;
@@ -190,6 +191,11 @@ Route::name('admin.')->prefix('admin')->group(
 
 
 Route::name('admin.')->middleware(['auth:web'])->prefix('admin')->group(function () {
+    // Reports: real server-rendered analytics, protected by role/permission checks.
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->middleware('permission:report-view|report-create')
+        ->name('reports.index');
+
     //donation routes
 
     Route::post('/payment/offline', [DonationController::class, 'adminDonation'])->name('payment.offline');
